@@ -4,9 +4,9 @@ $ sudo docker run --restart=on-failure:10 \
   -d -p 5000:5000 \
   -e standalone=True \
   -e disable_token_auth=True \
-  -v /dataNfs/docker_reg:/tmp/registry \
+  -v /dataNfs/.docker-local-registry:/var/lib/docker \
   -v REGISTRY_STORAGE_DELETE_ENABLED=true \
-  --name gerda_docker_hub \
+  --name gerda-docker-hub-open \
   registry
 ```
 Let's provide a bit of explanation. The `--restart=on-failure:10` flag will cause the Docker service to attempt to restart the registry up to 10 times should it exit for any reason. This way your container will automatically start up at boot. The `-d` flag runs the container `registry` in a detached mode, while `-p 5000:5000` means "map port 5000 on the host to port 5000 in the `registry` container. We will use it later to access the registry. The `-e standalone=True -e disable_token_auth=True` flag runs `registry` in stand-alone mode, while the `-v /dataNfs/docker_reg:/tmp/registry` flag sets the storage path of the images in the external volume. A name for the container is also set with the `--name` flag.
@@ -16,15 +16,13 @@ Finally, you should also let the other instances in the cluster access the `5000
 ## Deploying an image on the hub
 The `gerda-master` instance can be used do build and push the images on the hub. The reference Dockerfiles for the images with the GERDA software are stored in this repository. You can build a image with the command:
 ```shell
-$ sudo docker build . -t localhost:5000/gerda-sw:<tag>
+$ sudo docker build . -t 10.64.28.50:5000/gerda-sw-all:<tag>
 ```
 and then push it to the local hub with:
 ```shell
-$ sudo docker push localhost:5000/gerda-sw:<tag>
+$ sudo docker push 10.64.28.50:5000/gerda-swall:<tag>
 ```
-The images must be tagged with `localhost:5000` or `10.64.28.50:5000/gerda-sw:<tag>` at the beginning to let Docker know where to push them (in this specific case, the same machine through the port 5000). Don't worry if you forgot to tag your image with the `docker build` command, you can later tag it with the `docker tag` command.
-
-**N.B.** Docker tags are very useful to maintain and specify different versions of the software, use them (and please use the same naming convention in this repository)!
+The images must be tagged with `10.64.28.50:5000/gerda-sw:<tag>` at the beginning to let Docker know where to push them (in this specific case, the same machine through the port 5000). Don't worry if you forgot to tag your image with the `docker build` command, you can later tag it with the `docker tag` command.
 
 ## Inspecting the Docker hub
 Type
